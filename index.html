@@ -23,9 +23,17 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* Left panel: text sits on the map like the legend of a printed map */
-#panel{position:absolute;top:20px;left:24px;width:min(330px,calc(100vw - 48px));z-index:3;
-  max-height:calc(100vh - 40px);overflow:auto;padding:4px 4px 8px;
-  background:linear-gradient(90deg,rgba(232,237,243,.97) 78%,rgba(232,237,243,0));scrollbar-width:none}
+#panel{position:absolute;top:0;bottom:0;left:0;width:min(330px,calc(100vw - 48px));z-index:3;
+  background:var(--bg);transition:transform .3s ease}
+#pbody{height:100%;overflow:auto;padding:8px 8px 16px;scrollbar-width:none}
+#panel.shut{transform:translateX(-100%)}
+#fold{position:absolute;top:50%;left:100%;width:36px;height:64px;margin-top:-32px;border:0;padding:0;
+  border-radius:0 10px 10px 0;background:var(--bg);cursor:pointer;display:grid;place-items:center;
+  box-shadow:4px 0 10px rgba(29,41,57,.1)}
+#fold svg{width:14px;height:14px;transition:transform .3s}
+#panel.shut #fold svg{transform:rotate(180deg)}
+.maplibregl-ctrl-bottom-right{transition:bottom .3s ease}
+h1{font:800 26px/1.1 var(--serif);margin:4px 0 14px}
 #area{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;cursor:pointer;
   font:700 20px/1.1 var(--serif)}
 #area svg{width:12px;height:12px;opacity:.6;transition:transform .2s}
@@ -40,8 +48,6 @@ button,input{font:inherit;color:inherit}
 /* Search drawer */
 #finder{margin:10px 0 2px;display:none}
 #finder.on{display:block}
-#finder form{display:flex;gap:6px}
-#q{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px}
 .chip:hover{border-color:var(--ink)}
@@ -92,11 +98,18 @@ h2{font:700 15px/1.2 var(--sans);margin:22px 0 6px;color:var(--ink)}
 .maplibregl-ctrl-bottom-right{margin:0 8px 4px 0}
 .maplibregl-ctrl-group{border-radius:10px!important;box-shadow:0 2px 8px rgba(29,41,57,.15)!important}
 
-@media(max-width:700px){
-  #panel{top:auto;bottom:0;left:0;width:100%;max-height:48vh;padding:14px 18px 10px;
+@media(orientation:portrait){
+  #panel{top:auto;bottom:0;left:0;width:100%;max-height:48vh;
     background:rgba(232,237,243,.97);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(29,41,57,.12)}
+  #pbody{height:auto;max-height:48vh;padding:14px 18px 10px}
+  #panel.shut{transform:translateY(100%)}
+  #fold{top:auto;bottom:100%;left:50%;width:64px;height:30px;margin:0 0 0 -32px;
+    border-radius:10px 10px 0 0;background:rgba(232,237,243,.97);box-shadow:0 -4px 10px rgba(29,41,57,.08)}
+  #fold svg{transform:rotate(-90deg)}
+  #panel.shut #fold svg{transform:rotate(90deg)}
+  body.shut .maplibregl-ctrl-bottom-right{bottom:30px}
   #big{font-size:56px}
-  .maplibregl-ctrl-bottom-right{bottom:48vh}
+  .maplibregl-ctrl-bottom-right{bottom:calc(48vh + 30px)}
   .maplibregl-ctrl-group{display:none}
   .maplibregl-ctrl-attrib{font-size:10px}
 }
@@ -108,11 +121,14 @@ h2{font:700 15px/1.2 var(--sans);margin:22px 0 6px;color:var(--ink)}
 <div id="map" aria-label="Map of metered parking spaces"></div>
 
 <aside id="panel">
+  <button id="fold" type="button" aria-controls="pbody" aria-expanded="true" aria-label="Hide panel">
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  <div id="pbody">
+  <h1>Available metered parking spots in LA</h1>
   <button id="area" aria-expanded="false" aria-controls="finder"><span id="areaName">Downtown</span>
     <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 
   <div id="finder">
-    <form id="search"><input id="q" type="search" placeholder="Search an address" autocomplete="off" aria-label="Search an address"></form>
     <div class="chips" id="places"></div>
     <div id="findmsg" role="status"></div>
   </div>
@@ -135,6 +151,7 @@ h2{font:700 15px/1.2 var(--sans);margin:22px 0 6px;color:var(--ink)}
     <div id="status">Loading…</div>
     <div>Live sensors from <a href="https://data.lacity.org/Transportation/LADOT-Parking-Meter-Occupancy/e7h6-4a3e" target="_blank" rel="noopener">LADOT</a>. Only sensor-equipped meters appear.</div>
   </div>
+  </div>
 </aside>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -149,7 +166,6 @@ const PLACES = [
   {name:'Venice',    c:[-118.4700,33.9870], z:15},
   {name:'San Pedro', c:[-118.2850,33.7385], z:15.6},
 ];
-const LA_BOX = '-118.67,33.70,-118.15,34.34';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -240,22 +256,37 @@ function geojson(){
 const map = new maplibregl.Map({
   container:'map',
   style:'https://tiles.openfreemap.org/styles/positron',
-  center:PLACES[0].c, zoom:PLACES[0].z, pitch:48, bearing:-18,
+  center:PLACES[0].c, zoom:PLACES[0].z, pitch:0, maxPitch:0, bearing:-18,
   maxBounds:[[-118.95,33.6],[-117.95,34.45]],
   attributionControl:{compact:true},
 });
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'bottom-right');
-const pad = () => map.setPadding(innerWidth > 700 ? {left:340, top:0, right:0, bottom:0} : {left:0, top:0, right:0, bottom:Math.round(innerHeight * .48)});
+// Keep the map's centre in the part of the screen the panel doesn't cover.
+const portrait = matchMedia('(orientation: portrait)');
+const padding = () => {
+  const el = $('panel'), shut = el.classList.contains('shut');
+  return portrait.matches ? {left:0, top:0, right:0, bottom:shut ? 0 : el.offsetHeight}
+                          : {left:shut ? 0 : el.offsetWidth, top:0, right:0, bottom:0};
+};
+const pad = () => map.setPadding(padding());
 pad(); addEventListener('resize', pad);
+$('fold').addEventListener('click', () => {
+  const shut = $('panel').classList.toggle('shut');
+  document.body.classList.toggle('shut', shut);
+  $('pbody').inert = shut;
+  $('fold').setAttribute('aria-expanded', !shut);
+  $('fold').setAttribute('aria-label', shut ? 'Show panel' : 'Hide panel');
+  map.easeTo({padding:padding(), duration:300});
+});
 
-// Quiet the basemap into one pale blue-grey family, and stand the buildings up.
+// Quiet the basemap into one pale blue-grey family.
 function restyle(){
   for (const l of map.getStyle().layers) {
     const id = l.id;
     try {
       if (l.type === 'background') map.setPaintProperty(id,'background-color','#e8edf3');
       else if (l.type === 'fill' && /water/.test(id)) map.setPaintProperty(id,'fill-color','#c7d4e2');
-      else if (l.type === 'fill' && /building/.test(id)) map.setLayoutProperty(id,'visibility','none');
+      else if (l.type === 'fill' && /building/.test(id)) map.setPaintProperty(id,'fill-color','#d9e1ea');
       else if (l.type === 'fill') { map.setPaintProperty(id,'fill-color','#e1e7ee'); map.setPaintProperty(id,'fill-opacity',0.6); }
       else if (l.type === 'line' && /water|river/.test(id)) map.setPaintProperty(id,'line-color','#c7d4e2');
       else if (l.type === 'line' && /(road|highway|bridge|tunnel)/.test(id) && !/casing/.test(id)) map.setPaintProperty(id,'line-color','#ffffff');
@@ -267,16 +298,6 @@ function restyle(){
       }
     } catch {}
   }
-  const firstSymbol = map.getStyle().layers.find(l => l.type === 'symbol')?.id;
-  map.addLayer({
-    id:'buildings-3d', type:'fill-extrusion', source:'openmaptiles', 'source-layer':'building', minzoom:13.5,
-    paint:{
-      'fill-extrusion-color':'#d9e1ea',
-      'fill-extrusion-height':['coalesce',['get','render_height'],8],
-      'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
-      'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],13.5,0,14.5,0.75,16,0.55],
-    }
-  }, firstSymbol);
 }
 
 function addSpaces(){
@@ -454,54 +475,20 @@ function nameArea(){
 }
 
 /* ---------- Finding a place ---------- */
-let searchLabel = '', youMarker = null;
+let searchLabel = '';
 $('area').addEventListener('click', () => {
   const open = !$('finder').classList.contains('on');
   $('finder').classList.toggle('on', open);
   $('area').setAttribute('aria-expanded', open);
-  if (open) $('q').focus();
 });
 $('places').innerHTML =
-  `<button class="chip loc" type="button" id="locate"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 7.5L15 1 8.5 15 7 9z" fill="currentColor"/></svg>Use my location</button>` +
   PLACES.map((p, i) => `<button class="chip" type="button" data-i="${i}">${p.name}</button>`).join('');
 $('places').addEventListener('click', e => {
   const b = e.target.closest('[data-i]'); if (!b) return;
   const p = PLACES[+b.dataset.i]; searchLabel = '';
-  map.flyTo({center:p.c, zoom:p.z, pitch:48, duration:1400});
+  map.flyTo({center:p.c, zoom:p.z, duration:1400});
   $('findmsg').textContent = '';
 });
-$('locate').addEventListener('click', () => {
-  if (!navigator.geolocation) { $('findmsg').textContent = 'Your browser does not share location.'; return; }
-  $('findmsg').textContent = 'Finding you…';
-  navigator.geolocation.getCurrentPosition(pos => {
-    const c = [pos.coords.longitude, pos.coords.latitude];
-    youMarker?.remove();
-    const el = document.createElement('div');
-    el.style.cssText = 'width:16px;height:16px;border-radius:50%;background:#2b6be0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,107,224,.2)';
-    youMarker = new maplibregl.Marker({element:el}).setLngLat(c).addTo(map);
-    searchLabel = 'Near you';
-    map.flyTo({center:c, zoom:16, duration:1400});
-    $('findmsg').textContent = '';
-  }, () => { $('findmsg').textContent = "Couldn't get your location. Try searching an address."; }, {timeout:10000});
-});
-$('search').addEventListener('submit', async e => {
-  e.preventDefault();
-  const q = $('q').value.trim(); if (!q) return;
-  const hit = PLACES.find(p => p.name.toLowerCase() === q.toLowerCase());
-  if (hit) { map.flyTo({center:hit.c, zoom:hit.z, duration:1400}); return; }
-  $('findmsg').textContent = 'Searching…';
-  try {
-    // Esri's geocoder understands addresses, intersections ("3rd and Broadway") and place names.
-    const url = 'https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&maxLocations=1'
-      + `&searchExtent=${LA_BOX}&location=-118.30,34.05&SingleLine=${encodeURIComponent(q + ', Los Angeles, CA')}`;
-    const r = (await (await fetch(url)).json()).candidates?.[0];
-    if (!r || r.score < 80) { $('findmsg').textContent = 'No match in Los Angeles. Try a street and cross street.'; return; }
-    searchLabel = q.length > 26 ? q.slice(0, 24) + '…' : q;
-    map.flyTo({center:[r.location.x, r.location.y], zoom:16.2, duration:1400});
-    $('findmsg').textContent = '';
-  } catch { $('findmsg').textContent = 'Search is unavailable right now.'; }
-});
-
 /* ---------- Start ---------- */
 const dataReady = Promise.all([loadInventory(), loadHistory()]);   // start downloads before the map is ready
 map.once('style.load', async () => {
