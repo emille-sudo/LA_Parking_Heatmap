@@ -6,7 +6,7 @@ spaces you can click for rate, time limit and how long they've been open or take
 
 - **Live data:** [LADOT Parking Meter Occupancy](https://data.lacity.org/Transportation/LADOT-Parking-Meter-Occupancy/e7h6-4a3e), refreshed every minute in the browser.
 - **Locations, rates, limits:** [LADOT Metered Parking Inventory](https://data.lacity.org/Transportation/LADOT-Metered-Parking-Inventory/s49e-q6j2), joined by space ID and saved in `data/inventory.json`.
-- **Map:** MapLibre GL with OpenFreeMap's Positron tiles, recolored, with 3D buildings.
+- **Map:** MapLibre GL with OpenFreeMap's Positron tiles, recolored.
 - **Search:** Esri's World Geocoder (addresses, intersections, place names).
 
 ## Files
