@@ -34,6 +34,7 @@ After any change to `index.html`:
 
 ## Ask me first
 - Committing or pushing. Emi previews first, then says "push". A push to `main` updates the live site.
+  Always provide Emi how to push with copy and pasteable commands for terminal rather than pushing updates through Claude.
 - Any visual or behavior change Emi didn't ask for. Suggest it in words and leave the code alone. If a requested change
   has an unavoidable side effect, such as a different total, go ahead and tell Emi.
 - Changing the rules in `build_inventory.py`. It removes a meter only if it's missing from the feed now and silent in
