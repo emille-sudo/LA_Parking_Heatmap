@@ -2,7 +2,10 @@ name: Parking snapshot
 on:
   schedule:
     - cron: "*/15 * * * *"   # every 15 minutes (GitHub may run it a few minutes late)
-  workflow_dispatch:
+  workflow_dispatch:   # cron-job.org triggers this every 15 minutes; the schedule above is a backup
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -19,4 +22,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/history.json
           git commit -m "Parking snapshot" || exit 0
+          git pull --rebase
           git push

@@ -242,7 +242,7 @@ async function refresh(){
 const stamp = d => 'Last updated ' + laTime.format(d) + ' ' + laDate.format(d);
 function paintStatus(){ if (lastOk) $('status').textContent = stamp(lastOk); }
 
-const passes = sp => on.has(sp.pk) && on.has(sp.lk);
+const passes = sp => sp.s !== -1 && on.has(sp.pk) && on.has(sp.lk);   // no signal: hidden until it reports again
 function geojson(){
   return {type:'FeatureCollection', features: spaces.filter(passes).map(sp => ({
     type:'Feature', id: undefined,
