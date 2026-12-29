@@ -62,12 +62,11 @@ After any change to `index.html`:
 ## Looks wrong but isn't
 - "History is still being collected" often shows. The comparison needs a snapshot from an earlier day within 45 minutes
   of the current time, and GitHub runs the 15-minute job only about every 5 hours.
+  Emi is fine with that and dropped the idea of an outside timer (cron-job.org), so don't suggest it again.
 - Koreatown is empty: it has no live sensors. Most are in Downtown and Hollywood.
 - There's no parallel vs. straight-in filter: the city's data doesn't include it, and Emi chose to drop it.
 
 ## Not settled yet
-- Outside timer: Emi wants cron-job.org to trigger the snapshot job every 15 minutes. As of 2026-12-28 it isn't set up.
-  Emi creates the token and the account.
 - The daily meter job was pushed 2026-12-28 after passing in a local copy. Check the Actions tab or the log for an
   "Update meter list" commit to see whether it has worked on GitHub yet.
 - Known bug, reported and not fixed: `refresh()` only updates meters in the response, so one that drops out of the feed
