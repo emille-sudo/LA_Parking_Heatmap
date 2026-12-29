@@ -227,6 +227,8 @@ async function refresh(){
     const r = await fetch(OCC_URL);
     if (!r.ok) throw new Error(r.status);
     const rows = await r.json();
+    if (!rows.length) throw new Error('empty feed');
+    for (const sp of spaces) { sp.s = -1; sp.t = null; }   // meters missing from the feed have no signal
     for (const o of rows) {
       const sp = byId.get(o.spaceid); if (!sp) continue;
       sp.s = o.occupancystate === 'VACANT' ? 1 : o.occupancystate === 'OCCUPIED' ? 0 : -1;

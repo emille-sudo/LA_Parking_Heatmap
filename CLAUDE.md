@@ -66,11 +66,5 @@ After any change to `index.html`:
 - Koreatown is empty: it has no live sensors. Most are in Downtown and Hollywood.
 - There's no parallel vs. straight-in filter: the city's data doesn't include it, and Emi chose to drop it.
 
-## Not settled yet
-- The daily meter job was pushed 2026-12-28 after passing in a local copy. Check the Actions tab or the log for an
-  "Update meter list" commit to see whether it has worked on GitHub yet.
-- Known bug, reported and not fixed: `refresh()` only updates meters in the response, so one that drops out of the feed
-  keeps its last open/taken status in an open tab until reload.
-
 ## Read when needed
 - `README.md`: the public description and data source links. Update it when a feature or file changes.
